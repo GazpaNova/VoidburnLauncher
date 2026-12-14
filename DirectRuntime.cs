@@ -10,7 +10,7 @@ using System.Net;
 using System.Runtime.InteropServices;
 
 static partial class Voidburn {
-    internal const string BootstrapHash = "751013704A574C09798685D1FAC8E28ADDF5D67C957D096101BA1875F14ADD8E";
+    internal const string BootstrapHash = "67CEA81CBB54FCF8CF92746E956B018CAF3087720BD09E8BEA9C6B3DE62EDA4E";
     internal static string ProfileDir { get { return Path.Combine(AppDir, "profile"); } }
     internal static string LastLogPath { get; private set; }
     internal const string DropAllHash = "9437B7B560439E4A1CF82F0E39817269E6594FBB60B0A7D649E617DAA0FE42A7";
@@ -78,7 +78,7 @@ static partial class Voidburn {
     }
 
     internal static void PrepareRuntime(string applicationDirectory, Action<string> status = null) {
-        string runtime=Path.Combine(applicationDirectory,"proxy-runtime-1.0.5-rev242");
+        string runtime=Path.Combine(applicationDirectory,"proxy-runtime-1.0.6-rev243");
         var files=RuntimeFiles();
         string cached=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".rsprox","launcher","repository");
         if(Directory.Exists(cached) && files.All(p=>File.Exists(Path.Combine(cached,p.Key)) && Hash(File.ReadAllBytes(Path.Combine(cached,p.Key)))==p.Value))runtime=cached;

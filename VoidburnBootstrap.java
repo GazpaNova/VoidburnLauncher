@@ -8,7 +8,7 @@ import java.util.Locale;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 
-/** Small bridge to the pinned, unmodified RSProx 1.0.5 runtime. No GUI automation. */
+/** Small bridge to the pinned, unmodified RSProx 1.0.6 runtime. No GUI automation. */
 public final class VoidburnBootstrap {
     private static Path status;
     private static Object service;
