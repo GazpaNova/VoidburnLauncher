@@ -9,7 +9,7 @@ sealed class RuntimeLibraryDownloader {
     readonly Func<string, byte[]> fetch;
     readonly Action<string> status;
     bool preferMirror;
-    internal const string MirrorRoot = "https://osrs.voidburn.net/downloads/runtime/rsprox-1.0.5/";
+    internal const string MirrorRoot = "https://osrs.voidburn.net/downloads/runtime/rsprox-1.0.6/";
 
     internal RuntimeLibraryDownloader(Func<string, byte[]> fetch, Action<string> status) {
         this.fetch = fetch; this.status = status;
