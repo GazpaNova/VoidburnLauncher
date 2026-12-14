@@ -15,13 +15,13 @@ Voidburn client/proxy profile:
 RuneLite profile inside that private home:
   %LOCALAPPDATA%\Voidburn\profile\.rlcustom
 
-The official RSProx Windows installer supplies Java at %LOCALAPPDATA%\RSProx\jdk if it is not already installed. You never need to open its interface. Voidburn uses a pinned RSProx 1.0.5 proxy runtime, reusing matching cached libraries read-only or downloading them from the official CDN. Every library is checked against the official bootstrap's SHA256 hashes. RuneLite's launcher downloads the supported client into the private profile as usual.
+The official RSProx Windows installer supplies Java at %LOCALAPPDATA%\RSProx\jdk if it is not already installed. You never need to open its interface. Voidburn uses a pinned RSProx 1.0.6 proxy runtime, reusing matching cached libraries read-only or downloading them from the official CDN. Every library is checked against the official bootstrap's SHA256 hashes. RuneLite's launcher downloads the supported client into the private profile as usual.
 
 No game passwords, Jagex tokens, SSH credentials or server private keys are embedded. The launcher does not ask for your game password; type that only into the RuneLite login screen.
 
 If opening fails, the setup dialog shows an error. Connection logs are under the private profile's .rsprox\logs folder; setup errors are in %LOCALAPPDATA%\Voidburn\setup.log. Starting another session while one is open is refused; close the existing Voidburn RuneLite window first.
 
-This 2.1.10 package connects to the live game through the layout gateway on port 43596. The layout fix originally tested in TSPS PR 1813 is now merged upstream. It includes the same Fixed/Resizable Classic/Resizable Modern layout fixes previously offered in Revenant Layout Test. This patch lives on the server gateway, not in the RuneLite client. It uses the same characters and game settings as the regular gateway. It includes the friends-list addon that displays online friends as green Online. Run this updated setup once and reopen RuneLite to install it into the private Voidburn profile. Server gameplay changes are managed separately.
+This 2.1.18 package connects to the live game through the layout gateway on port 43596. The layout fix originally tested in TSPS PR 1813 is now merged upstream. It includes the same Fixed/Resizable Classic/Resizable Modern layout fixes previously offered in Revenant Layout Test. This patch lives on the server gateway, not in the RuneLite client. It uses the same characters and game settings as the regular gateway. It includes the friends-list addon that displays online friends as green Online. Run this updated setup once and reopen RuneLite to install it into the private Voidburn profile. Server gameplay changes are managed separately.
 
 To uninstall the Voidburn helper, close its RuneLite window, remove its Voidburn shortcuts and its %LOCALAPPDATA%\Voidburn folder. Java/RSProx has a normal Windows uninstaller; other RSProx profiles remain separate.
 
@@ -82,3 +82,7 @@ VERSION 2.1.12 - BARROWS PUZZLE HIGHLIGHT
 Barrows Brothers can highlight the answer after the puzzle shapes finish loading. Enable Show Puzzle Answer in Barrows Brothers and click the highlighted shape.
 
 Voidburn 2.1.13: adds the Voidburn welcome panel through the authenticated gateway plugin channel. The launcher installs VoidburnMotd.jar, configures its secure endpoint, and prepares a checksum-pinned Java 21 JDK required by the plugin and RSProx signing step. First launch downloads about 196 MiB of official Java files; later launches reuse them. Existing characters and profile settings are retained.
+
+OPTIONAL LOCAL RECORDING (2.1.18)
+Recording is off by default. Open VoidburnSetup.exe (or %LOCALAPPDATA%\Voidburn\Voidburn.exe without --play), tick Record sessions, and close the setup window. The choice saves immediately and applies on your next normal game launch. No extra settings window opens during normal startup.
+After logging out, use Open recordings or %LOCALAPPDATA%\Voidburn\profile\.rsprox\binary\Voidburn to retrieve the .bin file. Files stay on your PC; nothing is uploaded automatically. Turning recording off keeps existing captures. The local preference survives updates and refreshed server configuration.

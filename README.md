@@ -4,29 +4,29 @@ Windows launcher source for connecting to the Voidburn game server with RuneLite
 
 ## Download
 
-Get [Voidburn 2.1.17 for Windows](https://github.com/GazpaNova/VoidburnLauncher/releases/tag/v2.1.17). Extract the ZIP and run **VoidburnSetup.exe**, then choose **Install and Play**. Use the Voidburn desktop shortcut for later sessions.
+Get [Voidburn 2.1.18 for Windows](https://github.com/GazpaNova/VoidburnLauncher/releases/tag/v2.1.18). Extract the ZIP and run **VoidburnSetup.exe**, then choose **Install and Play**. Use the Voidburn desktop shortcut for later sessions.
 
 The installer is unsigned in Windows. Hosting it here makes the source and release files available for review. Antivirus products can still flag the download.
 
 Check the release ZIP in PowerShell:
 
 ```powershell
-Get-FileHash .\Voidburn-2.1.17-Windows.zip -Algorithm SHA256
+Get-FileHash .\Voidburn-2.1.18-Windows.zip -Algorithm SHA256
 ```
 
 The ZIP should have this SHA-256:
 
 ```text
-BDF1195672133C97F1F2BB5310BF2E18414BA3B57462905FE072CD101664645F
+692978F08598EBCCC72BEC59C526290C2875B876672DDFB6761797F5968CD7F7
 ```
 
 The extracted installer should have this SHA-256:
 
 ```text
-EA21907577E4B82478D6444C7E3E5C0192BFE1F33822CBC929FBDD0D42B93844
+86CAF27497EA9F44BD4AF59AF910239060A1C5F5B3CF2E523279ACCFC36B553B
 ```
 
-Version 2.1.17 targets OSRS revision 243 with RuneLite 1.13.10 and the verified RSProx 1.0.6 runtime. Existing profiles and bundled add-ons are retained. It must be used with the matching revision-243 gateway.
+Version 2.1.18 targets OSRS revision 243 with RuneLite 1.13.10 and the verified RSProx 1.0.6 runtime. Existing profiles and bundled add-ons are retained. It must be used with the matching revision-243 gateway.
 
 ## What the launcher does
 
@@ -38,7 +38,7 @@ Version 2.1.17 targets OSRS revision 243 with RuneLite 1.13.10 and the verified 
 
 ## MOTD welcome panel
 
-Version 2.1.17 bundles the Voidburn MOTD plugin and configures its authenticated secure gateway endpoint. On first launch it downloads and verifies the official Eclipse Temurin Java 21 JDK (about 196 MiB), including the JAR-signing module required by RSProx. It uses this private runtime without changing system Java. Existing profile settings and other add-ons are preserved.
+Version 2.1.18 bundles the Voidburn MOTD plugin and configures its authenticated secure gateway endpoint. On first launch it downloads and verifies the official Eclipse Temurin Java 21 JDK (about 196 MiB), including the JAR-signing module required by RSProx. It uses this private runtime without changing system Java. Existing profile settings and other add-ons are preserved.
 
 The new plugin source is in [addons/motd](addons/motd). Its thin JAR is included as VoidburnMotd.jar. Java download pins and validation are in [JavaRuntime.cs](JavaRuntime.cs); plugin installation/profile configuration is in [MotdAddon.cs](MotdAddon.cs). This release does not claim to resolve antivirus false positives.
 
@@ -63,3 +63,13 @@ Enable **Show Puzzle Answer** in RuneLite under **Barrows Brothers**. The bundle
 
 Setup errors are recorded in `%LOCALAPPDATA%\Voidburn\setup.log`. If you share a log, send the relevant error and omit account information and profile files.
 
+
+## Optional session recording
+
+Recording is **off by default**, independently for each Windows profile. Open the setup executable (or `%LOCALAPPDATA%\Voidburn\Voidburn.exe` without `--play`), tick **Record sessions**, then close it. The setting saves immediately and applies on the next normal launch. Normal startup still opens the game directly.
+
+Use **Open recordings**, or browse to `%LOCALAPPDATA%\Voidburn\profile\.rsprox\binary\Voidburn`, after logging out to retrieve the session's `.bin`. Files stay local; there is no automatic upload. Turning recording off keeps existing files.
+
+The per-profile `voidburn-recording.txt` preference overrides only Voidburn's `export_binaries` flag during target refresh. Downloaded defaults cannot opt a player in. Other targets keep their settings. `Voidburn.exe --recording on` / `off` changes the same preference without opening the setup UI.
+
+Run `VoidburnSetup.exe --recording-self-test <report-path>` for isolated opt-in, refresh, profile isolation and opt-out regressions.

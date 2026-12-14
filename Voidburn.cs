@@ -14,7 +14,7 @@ using YamlDotNet.RepresentationModel;
 
 [assembly: AssemblyTitle("Voidburn Setup and Launcher")]
 [assembly: AssemblyDescription("Installs RSProx and configures the Voidburn RuneLite connection")]
-[assembly: AssemblyVersion("2.1.17.0")]
+[assembly: AssemblyVersion("2.1.18.0")]
 
 static partial class Voidburn {
     internal const string Host = "186.101.219.92";
@@ -41,6 +41,8 @@ static partial class Voidburn {
             return Assembly.Load(Resource("YamlDotNet.dll"));
         };
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+        if(args.Length==2 && args[0]=="--recording") { try { if(args[1]!="on" && args[1]!="off")throw new ArgumentException("Expected --recording on or off");SetRecordingEnabled(ProfileDir,args[1]=="on");return 0; }catch(Exception e){Log(e);return 1;} }
+        if(args.Length==2 && args[0]=="--recording-self-test") { try { RecordingSelfTest(Path.GetFullPath(args[1]));return 0; }catch(Exception e){File.WriteAllText(args[1],e.ToString());return 1;} }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         if(args.Length==2 && args[0]=="--preflight") { try { Preflight(Path.GetFullPath(args[1])); return 0; } catch(Exception e) { File.WriteAllText(args[1],e.ToString()); return 1; } }
@@ -55,7 +57,7 @@ static partial class Voidburn {
         if(args.Length==3 && args[0]=="--apply-update") { int parent; if(!Int32.TryParse(args[2],out parent))return 1; return ApplyClientUpdate(args[1],parent); }
         if(args.Length==2 && args[0]=="--update-health") { try { UpdateHealth(args[1]); return 0; } catch(Exception e) { Log(e); return 1; } }
         if(args.Length==3 && args[0]=="--update-verify") { try { var release=VerifyUpdate(File.ReadAllBytes(args[1])); File.WriteAllText(args[2],release.Version.ToString()); return 0; } catch(Exception e) { File.WriteAllText(args[2],e.Message); return 1; } }
-        Log(new Exception("Voidburn 2.1.17 started; "+(args.Contains("--play") ? "shortcut launch" : "setup")));
+        Log(new Exception("Voidburn 2.1.18 started; "+(args.Contains("--play") ? "shortcut launch" : "setup")));
         Application.Run(args.Contains("--play") ? (Form)new LaunchSplash(false, args.Contains("--skip-update-once")) : new SetupForm(false));
         return 0;
     }
@@ -107,6 +109,7 @@ static partial class Voidburn {
         using(var writer=new StringWriter()) { y.Save(writer,false); return writer.ToString(); }
     }
     internal static string UpdateTarget(string dir,string incoming) {
+        incoming=WithRecordingPreference(incoming,RecordingEnabled(Path.GetDirectoryName(Path.GetFullPath(dir))));
         Directory.CreateDirectory(dir);
         string yaml=Path.Combine(dir,"proxy-targets.yaml"), yml=Path.Combine(dir,"proxy-targets.yml");
         // Match RSProx's precedence: .yaml wins; otherwise use the existing .yml.
