@@ -4,29 +4,29 @@ Windows launcher source for connecting to the Voidburn game server with RuneLite
 
 ## Download
 
-Get [Voidburn 2.1.18 for Windows](https://github.com/GazpaNova/VoidburnLauncher/releases/tag/v2.1.18). Extract the ZIP and run **VoidburnSetup.exe**, then choose **Install and Play**. Use the Voidburn desktop shortcut for later sessions.
+Get [Voidburn 2.1.19 for Windows](https://github.com/GazpaNova/VoidburnLauncher/releases/tag/v2.1.19). Extract the ZIP and run **VoidburnSetup.exe**, then choose **Install and Play**. Use the Voidburn desktop shortcut for later sessions.
 
 The installer is unsigned in Windows. Hosting it here makes the source and release files available for review. Antivirus products can still flag the download.
 
 Check the release ZIP in PowerShell:
 
 ```powershell
-Get-FileHash .\Voidburn-2.1.18-Windows.zip -Algorithm SHA256
+Get-FileHash .\Voidburn-2.1.19-Windows.zip -Algorithm SHA256
 ```
 
 The ZIP should have this SHA-256:
 
 ```text
-692978F08598EBCCC72BEC59C526290C2875B876672DDFB6761797F5968CD7F7
+F04304FEBB42BF76DBF338F434C62338DF6D28420A64B54B2D80882F2EC7E7A3
 ```
 
 The extracted installer should have this SHA-256:
 
 ```text
-86CAF27497EA9F44BD4AF59AF910239060A1C5F5B3CF2E523279ACCFC36B553B
+A893A5593E6BE0AA6C7EA928F611908D9CECA9F7EB8342DC02D22A29F9E10D6F
 ```
 
-Version 2.1.18 targets OSRS revision 243 with RuneLite 1.13.10 and the verified RSProx 1.0.6 runtime. Existing profiles and bundled add-ons are retained. It must be used with the matching revision-243 gateway.
+Version 2.1.19 targets OSRS revision 243 with RuneLite 1.13.10 and the verified RSProx 1.0.6 runtime. Existing profiles and bundled add-ons are retained. It must be used with the matching revision-243 gateway.
 
 ## What the launcher does
 
@@ -38,7 +38,7 @@ Version 2.1.18 targets OSRS revision 243 with RuneLite 1.13.10 and the verified 
 
 ## MOTD welcome panel
 
-Version 2.1.18 bundles the Voidburn MOTD plugin and configures its authenticated secure gateway endpoint. On first launch it downloads and verifies the official Eclipse Temurin Java 21 JDK (about 196 MiB), including the JAR-signing module required by RSProx. It uses this private runtime without changing system Java. Existing profile settings and other add-ons are preserved.
+Version 2.1.19 bundles the Voidburn MOTD plugin and configures its authenticated secure gateway endpoint. On first launch it downloads and verifies the official Eclipse Temurin Java 21 JDK (about 196 MiB), including the JAR-signing module required by RSProx. It uses this private runtime without changing system Java. Existing profile settings and other add-ons are preserved.
 
 The new plugin source is in [addons/motd](addons/motd). Its thin JAR is included as VoidburnMotd.jar. Java download pins and validation are in [JavaRuntime.cs](JavaRuntime.cs); plugin installation/profile configuration is in [MotdAddon.cs](MotdAddon.cs). This release does not claim to resolve antivirus false positives.
 
@@ -73,3 +73,8 @@ Use **Open recordings**, or browse to `%LOCALAPPDATA%\Voidburn\profile\.rsprox\b
 The per-profile `voidburn-recording.txt` preference overrides only Voidburn's `export_binaries` flag during target refresh. Downloaded defaults cannot opt a player in. Other targets keep their settings. `Voidburn.exe --recording on` / `off` changes the same preference without opening the setup UI.
 
 Run `VoidburnSetup.exe --recording-self-test <report-path>` for isolated opt-in, refresh, profile isolation and opt-out regressions.
+## Windows startup repair (2.1.19)
+
+Tracks the actual RuneLite client across the intermediate launcher JVM exiting. Windows uses the bundled JDK's process metadata when process arguments are unavailable. Matching is restricted to the session's local game endpoint; other RuneLite windows are ignored. A short handoff grace period prevents premature proxy cleanup.
+
+The fix was verified with a live Windows launch and login. Run the pure session-matching regressions with javac/java against tests/BootstrapLifecycleTest.java.
