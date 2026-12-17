@@ -10,7 +10,7 @@ using System.Net;
 using System.Runtime.InteropServices;
 
 static partial class Voidburn {
-    internal const string BootstrapHash = "67CEA81CBB54FCF8CF92746E956B018CAF3087720BD09E8BEA9C6B3DE62EDA4E";
+    internal const string BootstrapHash = "9BA5193AAFE9B1328637727735D1B8AFA3B5DF7E7F2BA641DC5799F20E863026";
     internal static string ProfileDir { get { return Path.Combine(AppDir, "profile"); } }
     internal static string LastLogPath { get; private set; }
     internal const string DropAllHash = "9437B7B560439E4A1CF82F0E39817269E6594FBB60B0A7D649E617DAA0FE42A7";

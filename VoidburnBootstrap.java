@@ -138,11 +138,11 @@ public final class VoidburnBootstrap {
                 call(service, "setSelectedProxyTarget", selected);
                 // RSProx fixes its HTTP base at 43600 independently of proxy.port.min.
                 // Reserve a different session range from an ordinary open RSProx window.
-                int port = -1;
+                int port = -1, clientPort = -1;
                 for (int offset = 0; offset < 300; offset++) {
                     int candidate = (int) call(service, "allocatePort");
                     if (offset < 100) continue;
-                    if (portAvailable(candidate) && portAvailable(43600 + offset)) { port = candidate; break; }
+                    if (portAvailable(candidate) && portAvailable(43600 + offset)) { port = candidate; clientPort = 43600 + offset; break; }
                 }
                 if (port < 0) throw new IllegalStateException("No free local connection port; close another Voidburn session and retry");
                 Object target = call(service, "initializeHttpServer", port);
@@ -157,7 +157,17 @@ public final class VoidburnBootstrap {
                     alive.setAccessible(true);
                     if (!Boolean.TRUE.equals(alive.invoke(service))) throw new IllegalStateException("RuneLite did not start; see the Voidburn connection log");
                     report("READY: RuneLite is open. Log in with your game username and password.");
-                    while (Boolean.TRUE.equals(alive.invoke(service))) Thread.sleep(1000);
+                    java.util.Map<Long, ProcessHandle> clients = new java.util.HashMap<>();
+                    long missingSince = 0;
+                    while (true) {
+                        boolean clientAlive = hasClientProcess(clientPort, clients);
+                        if (clientAlive || Boolean.TRUE.equals(alive.invoke(service))) missingSince = 0;
+                        else {
+                            if (missingSince == 0) missingSince = System.nanoTime();
+                            if (System.nanoTime() - missingSince >= 5_000_000_000L) break;
+                        }
+                        Thread.sleep(250);
+                    }
                     report("CLOSED: RuneLite was closed; the background connection is stopping.");
                 }
                 shutdown();
@@ -177,6 +187,49 @@ public final class VoidburnBootstrap {
         started = false;
         try { call(service, "safeShutdown"); }
         catch (Throwable error) { System.err.println("Voidburn cleanup: " + error.getClass().getSimpleName()); }
+    }
+
+    /** The launcher JVM can exit before RSProx adopts the actual client JVM. */
+    static boolean matchesRuneLiteClient(String[] arguments, int httpPort) {
+        boolean main = false, endpoint = false;
+        for (String argument : arguments) {
+            if ("net.runelite.client.RuneLite".equals(argument)) main = true;
+            if (("--jav_config=http://127.0.0.1:" + httpPort + "/javconfig.ws").equals(argument)) endpoint = true;
+        }
+        return main && endpoint;
+    }
+
+    private static boolean hasClientProcess(int httpPort, java.util.Map<Long, ProcessHandle> clients) {
+        try (java.util.stream.Stream<ProcessHandle> processes = ProcessHandle.allProcesses()) {
+            processes.filter(process -> matchesRuneLiteClient(process.info().arguments().orElse(new String[0]), httpPort))
+                .forEach(process -> clients.put(process.pid(), process));
+        }
+        // Windows ProcessHandle.Info does not expose JVM arguments. jps reads the JDK's
+        // local process metadata instead; only this session's exact jav_config is accepted.
+        if (clients.isEmpty() && System.getProperty("os.name", "").startsWith("Windows")) {
+            Process listing = null;
+            try {
+                Path jps = Path.of(System.getProperty("java.home"), "bin", "jps.exe");
+                listing = new ProcessBuilder(jps.toString(), "-lm").redirectErrorStream(true).start();
+                if (listing.waitFor(3, java.util.concurrent.TimeUnit.SECONDS) && listing.exitValue() == 0) {
+                    String output = new String(listing.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    for (String line : output.split("\\R")) {
+                        String[] parts = line.trim().split("\\s+", 2);
+                        if (parts.length != 2 || !matchesRuneLiteClient(parts[1].split("\\s+"), httpPort)) continue;
+                        long pid = Long.parseLong(parts[0]);
+                        ProcessHandle.of(pid).filter(ProcessHandle::isAlive).ifPresent(process -> clients.put(pid, process));
+                    }
+                }
+            } catch (IOException | NumberFormatException ignored) {
+                // The existing RSProx lifecycle remains available when no client was discovered.
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            } finally {
+                if (listing != null && listing.isAlive()) listing.destroyForcibly();
+            }
+        }
+        clients.values().removeIf(process -> !process.isAlive());
+        return !clients.isEmpty();
     }
 
     private static boolean portAvailable(int port) {
